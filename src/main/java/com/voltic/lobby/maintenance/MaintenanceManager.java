@@ -42,7 +42,7 @@ public class MaintenanceManager {
         List<String> lines = config.getStringList("maintenance.kick-message");
         if (lines.isEmpty()) {
             lines = List.of(
-                    "<red><bold>Voltic Network</bold></red>",
+                    "<red><bold>NexusDev</bold></red>",
                     "<yellow>The server is currently undergoing scheduled maintenance.</yellow>",
                     "<gray>Please check back later!</gray>"
             );

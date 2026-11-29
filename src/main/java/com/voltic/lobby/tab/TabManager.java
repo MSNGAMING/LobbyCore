@@ -94,7 +94,6 @@ public class TabManager {
      * Updates header and footer for all online players.
      */
     public void updateAllPlayers() {
-        if (!enabled) return;
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (player.isOnline()) {
                 updatePlayer(player);

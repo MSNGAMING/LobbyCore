@@ -17,11 +17,11 @@ presets:
     billboard: "CENTER"
     shadow: true
     lines:
-      - "<gradient:#ffaa00:#ff5500><bold>✦ VOLTIC NETWORK ✦</bold></gradient>"
+      - "<gradient:#ffaa00:#ff5500><bold>✦ NEXUSDEV ✦</bold></gradient>"
       - "<gray>Welcome to the lobby, <yellow>%player%</yellow>!</gray>"
       - ""
       - "<white>Online Players: <green>%online%</green>/<green>%max_players%</green></white>"
-      - "<yellow>Visit our webstore at: <gold>store.voltic.net</gold></yellow>"
+      - "<yellow>Visit our webstore at: <gold>store.nexusdev.net</gold></yellow>"
 
   rules:
     billboard: "CENTER"
@@ -38,16 +38,16 @@ presets:
     shadow: true
     lines:
       - "<gradient:#00f2fe:#4facfe><bold>✦ SERVER INFORMATION ✦</bold></gradient>"
-      - "<gray>Discord: <aqua>discord.gg/voltic</aqua></gray>"
-      - "<gray>Website: <aqua>www.voltic.net</aqua></gray>"
-      - "<gray>Store: <gold>store.voltic.net</gold></gray>"
-      - "<gray>Vote: <green>vote.voltic.net</green></gray>"
+      - "<gray>Discord: <aqua>discord.gg/nexusdev</aqua></gray>"
+      - "<gray>Website: <aqua>www.nexusdev.net</aqua></gray>"
+      - "<gray>Store: <gold>store.nexusdev.net</gold></gray>"
+      - "<gray>Vote: <green>vote.nexusdev.net</green></gray>"
 
   socials:
     billboard: "CENTER"
     shadow: true
     lines:
       - "<gradient:#8a2387:#e94057><bold>✦ SOCIAL MEDIA ✦</bold></gradient>"
-      - "<white>Discord: <aqua>discord.gg/voltic</aqua></white>"
-      - "<white>Twitter/X: <aqua>@VolticNetwork</aqua></white>"
-      - "<white>YouTube: <red>youtube.com/@Voltic</red></white>"
+      - "<white>Discord: <aqua>discord.gg/nexusdev</aqua></white>"
+      - "<white>Twitter/X: <aqua>@NexusDev</aqua></white>"
+      - "<white>YouTube: <red>youtube.com/@NexusDev</red></white>"

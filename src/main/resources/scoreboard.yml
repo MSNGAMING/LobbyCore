@@ -8,7 +8,7 @@
 
 scoreboard:
   enabled: true
-  title: "<bold><gradient:#00f2fe:#4facfe>VOLTIC NETWORK</gradient></bold>"
+  title: "<bold><gradient:#00f2fe:#4facfe>NEXUSDEV</gradient></bold>"
   update-interval-ticks: 20
 
   lines:
@@ -19,5 +19,5 @@ scoreboard:
     - "<white>Lobby World: <aqua>%world%</aqua></white>"
     - "<white>Online: <green>%online%</green>/<green>%max_players%</green></white>"
     - ""
-    - "<white>Store: <gold>store.voltic.net</gold></white>"
+    - "<white>Store: <gold>store.nexusdev.net</gold></white>"
     - "<dark_gray>--------------------</dark_gray>"

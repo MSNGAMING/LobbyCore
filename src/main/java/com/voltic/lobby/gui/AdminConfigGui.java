@@ -112,6 +112,20 @@ public class AdminConfigGui {
                 .tagString(ACTION_KEY, "TOGGLE_HUNGER")
                 .build());
 
+        // Slot 17: Fall Damage Protection
+        boolean fallDamage = main.getBoolean("protection.fall-damage", false);
+        inv.setItem(17, ItemBuilder.from(Material.FEATHER)
+                .name("<yellow><bold>Fall Damage</bold></yellow>")
+                .loreStrings(
+                        "<gray>Controls whether players take damage from falling.</gray>",
+                        "",
+                        "<white>Status: " + statusTag(fallDamage),
+                        "",
+                        "<yellow>▶ Click to toggle</yellow>"
+                )
+                .tagString(ACTION_KEY, "TOGGLE_FALL_DAMAGE")
+                .build());
+
         // Slot 20: Weather & Time Lock
         boolean weather = main.getBoolean("protection.weather-lock", true);
         inv.setItem(20, ItemBuilder.from(Material.CLOCK)

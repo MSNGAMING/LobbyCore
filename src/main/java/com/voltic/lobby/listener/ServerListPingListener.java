@@ -48,7 +48,7 @@ public class ServerListPingListener implements Listener {
             return;
         }
 
-        String line1 = config.getString("motd.line1", "<gradient:#00f2fe:#4facfe><bold>VOLTIC NETWORK</bold></gradient> <gray>•</gray> <yellow>1.21 - 1.26</yellow>");
+        String line1 = config.getString("motd.line1", "<gradient:#00f2fe:#4facfe><bold>NEXUSDEV</bold></gradient> <gray>•</gray> <yellow>1.21 - 1.26</yellow>");
         String line2 = config.getString("motd.line2", "<white>Modular Next-Gen Paper Lobby System</white>");
 
         this.cachedMotd = TextUtil.parse(line1)
@@ -77,7 +77,7 @@ public class ServerListPingListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onServerListPing(PaperServerListPingEvent event) {
         if (plugin.getMaintenanceManager() != null && plugin.getMaintenanceManager().isEnabled()) {
-            Component maintMotd = TextUtil.parse("<gradient:#ff416c:#ff4b2b><bold>VOLTIC NETWORK</bold></gradient> <gray>•</gray> <gold><bold>[MAINTENANCE]</bold></gold>")
+            Component maintMotd = TextUtil.parse("<gradient:#ff416c:#ff4b2b><bold>NEXUSDEV</bold></gradient> <gray>•</gray> <gold><bold>[MAINTENANCE]</bold></gold>")
                     .append(Component.newline())
                     .append(TextUtil.parse("<yellow>Servers undergoing maintenance. Please check back later!</yellow>"));
             event.motd(maintMotd);

@@ -7,7 +7,7 @@
 
 motd:
   enabled: true
-  line1: "<gradient:#00f2fe:#4facfe><bold>VOLTIC NETWORK</bold></gradient> <gray>•</gray> <yellow>1.21 - 1.26</yellow> <gray>[NEW]</gray>"
+  line1: "<gradient:#00f2fe:#4facfe><bold>NEXUSDEV</bold></gradient> <gray>•</gray> <yellow>1.21 - 1.26</yellow> <gray>[NEW]</gray>"
   line2: "<white>Modular Next-Gen Paper Lobby System</white>"
 
   override-max-players: false
@@ -19,7 +19,7 @@ motd:
   hover:
     enabled: true
     lines:
-      - "<gradient:#00f2fe:#4facfe><bold>Welcome to Voltic Network!</bold></gradient>"
+      - "<gradient:#00f2fe:#4facfe><bold>Welcome to NexusDev!</bold></gradient>"
       - "<white>Click to join our active servers:</white>"
       - ""
       - "<gold>  ⚔ Survival SMP</gold>"

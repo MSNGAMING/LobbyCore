@@ -52,7 +52,7 @@ join:
   # Private welcome message sent only to the joining player
   welcome-text:
     - ""
-    - "<gradient:#00f2fe:#4facfe><bold>       WELCOME TO VOLTIC NETWORK</bold></gradient>"
+    - "<gradient:#00f2fe:#4facfe><bold>       WELCOME TO NEXUSDEV</bold></gradient>"
     - "<gray>     Experience high-performance Minecraft gaming.</gray>"
     - ""
     - "<white>  • Explore game modes using the server selector NPC!</white>"
@@ -75,10 +75,10 @@ maintenance:
   enabled: false
   # Disconnect screen shown to non-exempt players
   kick-message:
-    - "<gradient:#ff416c:#ff4b2b><bold>✦ VOLTIC NETWORK ✦</bold></gradient>"
+    - "<gradient:#ff416c:#ff4b2b><bold>✦ NEXUSDEV ✦</bold></gradient>"
     - "<yellow>The network is currently under scheduled maintenance.</yellow>"
     - ""
     - "<gray>We are actively applying performance and game updates.</gray>"
     - "<gray>Please check back soon or visit our Discord for announcements!</gray>"
     - ""
-    - "<white>Discord: <aqua>discord.gg/voltic</aqua></white>"
+    - "<white>Discord: <aqua>discord.gg/nexusdev</aqua></white>"

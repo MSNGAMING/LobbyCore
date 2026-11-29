@@ -44,7 +44,7 @@ public class ScoreboardManager {
         FileConfiguration config = plugin.getConfigManager().getScoreboard();
 
         this.enabled = config.getBoolean("scoreboard.enabled", true);
-        this.title = config.getString("scoreboard.title", "<bold><gradient:#00f2fe:#4facfe>VOLTIC LOBBY</gradient></bold>");
+        this.title = config.getString("scoreboard.title", "<bold><gradient:#00f2fe:#4facfe>NEXUSDEV LOBBY</gradient></bold>");
         this.updateIntervalTicks = config.getLong("scoreboard.update-interval-ticks", 20L);
 
         this.lines.clear();
@@ -112,7 +112,10 @@ public class ScoreboardManager {
      * Updates scoreboards for all registered online players.
      */
     public void updateAll() {
-        if (!enabled) return;
+        if (!enabled) {
+            destroyAll();
+            return;
+        }
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (!player.isOnline()) continue;
@@ -133,12 +136,20 @@ public class ScoreboardManager {
     }
 
     /**
-     * Cleans up all boards when disabling the plugin.
+     * Cleans up all boards and removes scoreboards from players' screens.
      */
-    public void destroyAll() {
+    public synchronized void destroyAll() {
         stopTask();
-        for (ScoreboardBoard board : boards.values()) {
-            board.destroy();
+        for (UUID uuid : new ArrayList<>(boards.keySet())) {
+            ScoreboardBoard board = boards.remove(uuid);
+            if (board != null) {
+                Player player = Bukkit.getPlayer(uuid);
+                if (player != null && player.isOnline()) {
+                    player.getScheduler().run(plugin, task -> board.destroy(), null);
+                } else {
+                    board.destroy();
+                }
+            }
         }
         boards.clear();
     }

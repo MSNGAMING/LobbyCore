@@ -4,7 +4,7 @@ main: com.voltic.lobby.LobbyPlugin
 bootstrapper: com.voltic.lobby.LobbyBootstrap
 api-version: '1.21'
 description: Ultra-high performance, native Paper/Purpur/Folia lobby plugin (1.21.x - 26.x)
-author: Voltic
+author: FrostByte
 
 dependencies:
   server:

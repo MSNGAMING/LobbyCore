@@ -70,29 +70,55 @@ public class GuiListener implements Listener {
                     return;
                 }
                 case "TOGGLE_PVP" -> {
-                    boolean current = main.getBoolean("protection.pvp-enabled", false);
-                    main.set("protection.pvp-enabled", !current);
+                    boolean next = !main.getBoolean("protection.pvp-enabled", false);
+                    main.set("protection.pvp-enabled", next);
                     plugin.getConfigManager().getMainConfig().saveAsync();
+                    if (plugin.getWorldProtectionListener() != null) {
+                        plugin.getWorldProtectionListener().reloadConfig();
+                    }
+                    player.sendMessage(TextUtil.parse("<yellow>PvP Combat is now " + (next ? "<green><bold>ENABLED</bold></green>" : "<red><bold>DISABLED</bold></red>") + "<yellow>!</yellow>"));
                 }
                 case "TOGGLE_BUILD" -> {
                     if (clickType.isRightClick()) {
-                        boolean place = main.getBoolean("protection.block-place", false);
-                        main.set("protection.block-place", !place);
+                        boolean nextPlace = !main.getBoolean("protection.block-place", false);
+                        main.set("protection.block-place", nextPlace);
+                        player.sendMessage(TextUtil.parse("<yellow>Block Placing is now " + (nextPlace ? "<green><bold>ENABLED</bold></green>" : "<red><bold>DISABLED</bold></red>") + "<yellow>!</yellow>"));
                     } else {
-                        boolean breakBlock = main.getBoolean("protection.block-break", false);
-                        main.set("protection.block-break", !breakBlock);
+                        boolean nextBreak = !main.getBoolean("protection.block-break", false);
+                        main.set("protection.block-break", nextBreak);
+                        player.sendMessage(TextUtil.parse("<yellow>Block Breaking is now " + (nextBreak ? "<green><bold>ENABLED</bold></green>" : "<red><bold>DISABLED</bold></red>") + "<yellow>!</yellow>"));
                     }
                     plugin.getConfigManager().getMainConfig().saveAsync();
+                    if (plugin.getWorldProtectionListener() != null) {
+                        plugin.getWorldProtectionListener().reloadConfig();
+                    }
                 }
                 case "TOGGLE_HUNGER" -> {
-                    boolean hunger = main.getBoolean("protection.hunger-depletion", false);
-                    main.set("protection.hunger-depletion", !hunger);
+                    boolean next = !main.getBoolean("protection.hunger-depletion", false);
+                    main.set("protection.hunger-depletion", next);
                     plugin.getConfigManager().getMainConfig().saveAsync();
+                    if (plugin.getWorldProtectionListener() != null) {
+                        plugin.getWorldProtectionListener().reloadConfig();
+                    }
+                    player.sendMessage(TextUtil.parse("<yellow>Hunger Depletion is now " + (next ? "<green><bold>ENABLED</bold></green>" : "<red><bold>DISABLED</bold></red>") + "<yellow>!</yellow>"));
+                }
+                case "TOGGLE_FALL_DAMAGE" -> {
+                    boolean next = !main.getBoolean("protection.fall-damage", false);
+                    main.set("protection.fall-damage", next);
+                    plugin.getConfigManager().getMainConfig().saveAsync();
+                    if (plugin.getWorldProtectionListener() != null) {
+                        plugin.getWorldProtectionListener().reloadConfig();
+                    }
+                    player.sendMessage(TextUtil.parse("<yellow>Fall Damage is now " + (next ? "<green><bold>ENABLED</bold></green>" : "<red><bold>DISABLED</bold></red>") + "<yellow>!</yellow>"));
                 }
                 case "TOGGLE_WEATHER" -> {
-                    boolean weather = main.getBoolean("protection.weather-lock", true);
-                    main.set("protection.weather-lock", !weather);
+                    boolean next = !main.getBoolean("protection.weather-lock", true);
+                    main.set("protection.weather-lock", next);
                     plugin.getConfigManager().getMainConfig().saveAsync();
+                    if (plugin.getWorldProtectionListener() != null) {
+                        plugin.getWorldProtectionListener().reloadConfig();
+                    }
+                    player.sendMessage(TextUtil.parse("<yellow>Weather Lock is now " + (next ? "<green><bold>ENABLED</bold></green>" : "<red><bold>DISABLED</bold></red>") + "<yellow>!</yellow>"));
                 }
                 case "TOGGLE_CHAT" -> {
                     if (clickType.isShiftClick()) {
@@ -169,9 +195,11 @@ public class GuiListener implements Listener {
                         long current = sb.getLong("scoreboard.update-interval-ticks", 20L);
                         long next = (current == 10L) ? 20L : (current == 20L ? 40L : 10L);
                         sb.set("scoreboard.update-interval-ticks", next);
+                        player.sendMessage(TextUtil.parse("<yellow>Scoreboard update interval set to <gold>" + next + " ticks</gold>!</yellow>"));
                     } else {
-                        boolean enabled = sb.getBoolean("scoreboard.enabled", true);
-                        sb.set("scoreboard.enabled", !enabled);
+                        boolean enabled = !sb.getBoolean("scoreboard.enabled", true);
+                        sb.set("scoreboard.enabled", enabled);
+                        player.sendMessage(TextUtil.parse("<yellow>Scoreboard is now " + (enabled ? "<green><bold>ENABLED</bold></green>" : "<red><bold>DISABLED</bold></red>") + "<yellow>!</yellow>"));
                     }
                     plugin.getConfigManager().getScoreboardConfig().saveAsync();
                     plugin.getScoreboardManager().loadConfig();
@@ -179,20 +207,22 @@ public class GuiListener implements Listener {
                     plugin.getScoreboardManager().updateAll();
                 }
                 case "TOGGLE_TAB" -> {
-                    boolean enabled = tab.getBoolean("tab.enabled", true);
-                    tab.set("tab.enabled", !enabled);
+                    boolean enabled = !tab.getBoolean("tab.enabled", true);
+                    tab.set("tab.enabled", enabled);
                     plugin.getConfigManager().getTabConfig().saveAsync();
                     plugin.getTabManager().loadConfig();
                     plugin.getTabManager().startTask();
                     plugin.getTabManager().updateAllPlayers();
+                    player.sendMessage(TextUtil.parse("<yellow>Tablist Display is now " + (enabled ? "<green><bold>ENABLED</bold></green>" : "<red><bold>DISABLED</bold></red>") + "<yellow>!</yellow>"));
                 }
                 case "TOGGLE_VOID" -> {
-                    boolean voidFall = main.getBoolean("protection.void-fall.enabled", true);
-                    main.set("protection.void-fall.enabled", !voidFall);
+                    boolean voidFall = !main.getBoolean("protection.void-fall.enabled", true);
+                    main.set("protection.void-fall.enabled", voidFall);
                     plugin.getConfigManager().getMainConfig().saveAsync();
                     if (plugin.getWorldProtectionListener() != null) {
                         plugin.getWorldProtectionListener().reloadConfig();
                     }
+                    player.sendMessage(TextUtil.parse("<yellow>Void Fall Rescue is now " + (voidFall ? "<green><bold>ENABLED</bold></green>" : "<red><bold>DISABLED</bold></red>") + "<yellow>!</yellow>"));
                 }
                 case "TOGGLE_MAINTENANCE" -> {
                     plugin.getMaintenanceManager().toggleMaintenance(player);
