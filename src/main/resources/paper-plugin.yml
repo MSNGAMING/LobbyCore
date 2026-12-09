@@ -1,9 +1,9 @@
 name: LobbyCore
-version: '1.0.0'
+version: '1.5.0'
 main: com.voltic.lobby.LobbyPlugin
 bootstrapper: com.voltic.lobby.LobbyBootstrap
 api-version: '1.21'
-description: Ultra-high performance, native Paper/Purpur/Folia lobby plugin (1.21.x - 26.x)
+description: Ultra-high performance, native Paper/Purpur/Folia lobby plugin (1.21.x - 26.4)
 author: FrostByte
 
 dependencies:

@@ -5,6 +5,8 @@ import com.voltic.lobby.lobby.LobbyData;
 import org.bukkit.Bukkit;
 import org.bukkit.GameRule;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
@@ -96,6 +98,38 @@ public class WorldProtectionListener implements Listener {
         }
     }
 
+    private static final GameRule<Boolean> WEATHER_CYCLE_RULE = resolveWeatherCycleRule();
+
+    @SuppressWarnings("unchecked")
+    private static GameRule<Boolean> resolveWeatherCycleRule() {
+        // 1. Modern Paper 1.21.11+ / 26.x Registry API (advance_weather)
+        try {
+            Object reg = Registry.class.getField("GAME_RULE").get(null);
+            if (reg != null) {
+                java.lang.reflect.Method getMethod = reg.getClass().getMethod("get", NamespacedKey.class);
+                Object rule = getMethod.invoke(reg, NamespacedKey.minecraft("advance_weather"));
+                if (rule instanceof GameRule<?> gr && gr.getType() == Boolean.class) {
+                    return (GameRule<Boolean>) gr;
+                }
+                rule = getMethod.invoke(reg, NamespacedKey.minecraft("do_weather_cycle"));
+                if (rule instanceof GameRule<?> gr && gr.getType() == Boolean.class) {
+                    return (GameRule<Boolean>) gr;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+
+        // 2. Legacy Paper 1.21.0 - 1.21.10 fallback
+        try {
+            GameRule<?> legacy = GameRule.getByName("doWeatherCycle");
+            if (legacy != null && legacy.getType() == Boolean.class) {
+                return (GameRule<Boolean>) legacy;
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
     /**
      * Enforces permanent clear sunny weather and halts the weather cycle for a protected world.
      */
@@ -108,7 +142,9 @@ public class WorldProtectionListener implements Listener {
         world.setWeatherDuration(0);
         world.setThunderDuration(0);
         world.setClearWeatherDuration(Integer.MAX_VALUE);
-        world.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
+        if (WEATHER_CYCLE_RULE != null) {
+            world.setGameRule(WEATHER_CYCLE_RULE, false);
+        }
     }
 
     /**

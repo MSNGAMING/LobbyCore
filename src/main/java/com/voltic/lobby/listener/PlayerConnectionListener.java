@@ -29,19 +29,19 @@ public class PlayerConnectionListener implements Listener {
         this.plugin = plugin;
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
-    public void onPlayerLogin(org.bukkit.event.player.PlayerLoginEvent event) {
-        if (plugin.getMaintenanceManager() != null && plugin.getMaintenanceManager().isEnabled()) {
-            Player player = event.getPlayer();
-            if (!plugin.getMaintenanceManager().hasBypass(player)) {
-                event.disallow(org.bukkit.event.player.PlayerLoginEvent.Result.KICK_OTHER, plugin.getMaintenanceManager().getKickMessage());
-            }
-        }
-    }
-
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+
+        // Enforce Maintenance Mode without triggering legacy PlayerLoginEvent hacks on Paper 1.21.7+ / 26.x
+        if (plugin.getMaintenanceManager() != null && plugin.getMaintenanceManager().isEnabled()) {
+            if (!plugin.getMaintenanceManager().hasBypass(player)) {
+                event.joinMessage(null);
+                player.kick(plugin.getMaintenanceManager().getKickMessage());
+                return;
+            }
+        }
+
         FileConfiguration mainConfig = plugin.getConfigManager().getMain();
 
         // Custom join message

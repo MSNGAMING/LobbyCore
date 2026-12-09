@@ -52,23 +52,16 @@ public class AnvilInputGui {
      * @param onComplete  Callback invoked when the player confirms their text
      * @param onCancel    Callback invoked if the player closes the anvil without saving
      */
-    @SuppressWarnings("deprecation")
     public static void open(@NotNull LobbyPlugin plugin, @NotNull Player player, @NotNull String title,
                             @NotNull String initialText, @NotNull Consumer<String> onComplete, @NotNull Runnable onCancel) {
         AnvilSession session = new AnvilSession(player, title, initialText, onComplete, onCancel);
         SESSIONS.put(player.getUniqueId(), session);
 
-        // Build virtual anvil view via modern Paper MenuType API
-        AnvilView view;
-        try {
-            view = MenuType.ANVIL.builder()
-                    .title(TextUtil.parse(title))
-                    .checkReachable(false)
-                    .build(player);
-        } catch (Throwable fallback) {
-            // Fallback for older Paper builds
-            view = (AnvilView) player.openAnvil(null, true);
-        }
+        // Build virtual anvil view via modern Paper MenuType API (1.21.4 - 26.x)
+        AnvilView view = MenuType.ANVIL.builder()
+                .title(TextUtil.parse(title))
+                .checkReachable(false)
+                .build(player);
 
         if (view == null) {
             SESSIONS.remove(player.getUniqueId());
