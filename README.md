@@ -1,97 +1,129 @@
 # LobbyCore
 
-![Java](https://img.shields.io/badge/Java-21%2B-orange?style=flat-square&logo=openjdk)
-![Platform](https://img.shields.io/badge/Platform-Paper%20%7C%20Purpur%20%7C%20Folia-blue?style=flat-square)
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21.x%20--%2026.x-green?style=flat-square)
-![Build](https://img.shields.io/badge/Build-Maven-C71A36?style=flat-square&logo=apachemaven)
-
-**LobbyCore** is a next-generation, ultra-high performance modular lobby management plugin designed specifically for modern **Paper**, **Purpur**, and **Folia** servers running Minecraft 1.21.x through 26.x.
+**LobbyCore** is an ultra-high-performance, **native Paper plugin** built for **Paper, Purpur, and Folia** servers (**Minecraft 1.21.x – 26.4**). Designed from the ground up with zero NMS, modern Brigadier commands, async scheduling, and delta-cached packets, it gives you everything you need to run a fast, polished lobby/hub network in one lightweight JAR.
 
 ---
 
-## ⚡ Performance & Architectural Highlights
+## ✨ Key Features
 
-* **Thread-Safe & Folia Region Compliant**:
-  * Offloads asynchronous chunk callbacks onto Paper/Folia's `RegionScheduler`.
-  * Executes console commands on `GlobalRegionScheduler` and player interactions on `player.getScheduler()`.
-  * Eliminates `ConcurrentModificationException` during YAML file saving with thread-safe in-memory string snapshots.
-* **Network Packet Delta Caching**:
-  * **Scoreboard Delta Caching**: Tracks previous line states and only dispatches packets across the network when text actually changes, reducing scoreboard bandwidth by up to 90%.
-  * **Native Score Numbers**: Employs modern Paper `NumberFormat.blank()` to cleanly hide red scoreboard numbers.
-  * **Tablist Delta Caching**: Avoids sending redundant `ClientboundTabListPacket`s when header and footer contents are unchanged.
-* **Zero-Allocation Fast-Path Listeners**:
-  * `PlayerMoveEvent` features fast-path returns for non-vertical movements and coordinates above the void threshold.
-  * $O(1)$ world protection checks using cached sets, skipping repeated YAML tree traversals and string allocations.
-  * Zero-leak memory management with lifecycle tracking cleanups upon player disconnection.
-* **Transient Entity Lifecycle**:
-  * Holograms (`TextDisplay`) and NPCs (`Interaction` hitboxes) are non-persistent (`setPersistent(false)`), preventing duplicate ghost entity stacking in chunk region files across server restarts.
-  * Dynamic `ChunkLoadEvent` management instantiates entities cleanly as chunks load.
-* **Anti-Swear Single-Pass Filtering**:
-  * Compiles blocked words into a single alternation regex pattern `\b(?:\Qword1\E|\Qword2\E)\b`, filtering messages in $O(N)$ single-pass time.
-  * Synchronizes filtered messages with downstream plugins (Discord bridges, moderation logs).
-* **Pre-Rendered Server Ping (Anti-Ping-Flood)**:
-  * MOTD components, max players, version text, and `ListedPlayerInfo` hover samples are pre-compiled at configuration load time.
+### 📦 Per-World Inventories *(New in v1.6.0)*
+- Isolate player data per world or across configurable **world groups** (e.g., `survival` + `survival_nether` + `survival_the_end` sharing one inventory).
+- **6 individually toggleable data categories**:
+  - Main Inventory, Armor & Offhand
+  - Ender Chest
+  - Health, Hunger, Saturation & Exhaustion
+  - Experience (Level, Progress & Total XP)
+  - Potion Effects
+  - Gamemode
+- **Lossless storage**: Per-player YAML files (`plugins/LobbyCore/inventories/<uuid>.yml`) using Base64 `ItemStack` byte serialization and `Registry.EFFECT` potion keys — fully compatible across **1.21.x – 26.4**.
+- **Safe & async**: Per-player locking, serialized async writes with atomic temp-file replacement, and synchronous flush on shutdown.
+- **Live toggles & safe defaults**: Disabled by default (`enabled: false`), snapshots online players when toggled live, supports **excluded worlds**, and respects `lobby.inventory.bypass` (defaults to `false`, **not** granted to OP).
+- **Smart lobby scoping**: Lobby hotbar items, locks, heal-on-join, and Adventure mode only apply in protected lobby worlds — non-lobby inventories are never overwritten during joins or cross-world teleports.
 
----
+### 🖥️ Interactive In-Game Admin GUI (`/lobbyadmin`)
+- Live configuration control panel with instant in-game sync (no restart required) for:
+  - PvP, Block Break/Place, Hunger Depletion, Fall Damage, Weather Lock, and Void Fall Rescue
+  - Chat Moderation (Anti-Swear, Anti-Spam, live Anvil chat format editor)
+  - Server List MOTD (live Anvil Line 1 / Line 2 editors & toggle)
+  - Side Scoreboard (live ON/OFF toggle, update interval cycling, Anvil title editor)
+  - Tablist Header & Footer (live ON/OFF toggle)
+  - Maintenance Mode
+  - **Lobby Worlds Manager** & **Per-World Inventories Manager**
+  - One-click Hot-Reload for all 9 YAML config files
+- Built-in **Esc-key back navigation** across sub-menus.
 
-## 🛠️ Feature Overview
+### 🌐 Multi-Lobby Management & Auto-Balancing
+- Manage multiple lobby instances, player capacities, permissions, and spawn points via GUI (`/lobbyadmin lobbies`) or commands.
+- Optional **auto-balancing** automatically routes players to the least populated accessible lobby.
+- **Safe spawn guard**: Players are never teleported on join or void fall until at least one lobby spawn is explicitly configured.
 
-1. **Multi-Lobby Balancing**:
-   * Automatic player balancing across multiple lobby worlds.
-   * Fallback spawns and permission-restricted VIP lobbies.
-2. **Interactive Lobby Hotbar**:
-   * Game Selector Compass (Slot 0).
-   * Player Visibility Toggle Dye (Slot 4 - Green/Gray with instant show/hide).
-   * Administrative Control Star (Slot 8).
-3. **Modern Display Holograms**:
-   * Built on Paper `TextDisplay` entities with billboards, background opacity, and Adventure MiniMessage styling.
-   * Zero NMS or fragile packet hacks.
-4. **Crisp Interaction NPCs**:
-   * Custom entity models paired with modern Paper `Interaction` click hitboxes.
-   * Configurable actions: `COMMAND`, `TELEPORT`, `MESSAGE`, and `GUI`.
-5. **In-Game Admin GUI & Virtual Anvil**:
-   * 54-slot interactive menu (`/lobbyadmin`) for toggling rules live.
-   * Virtual Anvil editor powered by modern Paper `MenuType.ANVIL` and `AnvilView` for live configuration text editing without restarts.
-6. **World Rules & Protection**:
-   * PvP combat toggling, building protection (break/place), hunger depletion lock, weather/time lock, and void fall rescue.
+### 🛡️ World Protections & Total Weather Lock
+- Zero-allocation world checks with configurable protected lobby worlds (or `all-worlds: true`).
+- Controls PvP, block break/place, hunger, fall damage, drowning, mob spawning, item drop/pickup, crop trampling, and void fall rescue.
+- **Cross-version Weather Lock**: Clears active storms, intercepts rain/thunder/lightning events, and disables the weather cycle using a version-safe lookup (`advance_weather` on 1.21.11–26.4, `doWeatherCycle` fallback on 1.21.x).
 
----
+### 🔮 Modern `TextDisplay` Holograms & Presets
+- Powered by native Paper `TextDisplay` entities with MiniMessage gradients, PlaceholderAPI support, and transient lifecycle handling (no duplicate entity stacking).
+- Starts clean (`holograms: {}`) with built-in templates you can spawn anywhere on demand:
+  - `welcome`, `rules`, `info`, and `socials`
 
-## 📋 Commands & Permissions
+### 🤖 Paper `Interaction` NPCs
+- Lightweight visual NPCs paired with Paper `Interaction` hitboxes.
+- Starts clean (`npcs: {}`) — create NPCs on demand with `COMMAND`, `TELEPORT`, `MESSAGE`, or `GUI` actions.
 
-| Command | Aliases | Description | Permission |
-| :--- | :--- | :--- | :--- |
-| `/lobby [id]` | `/hub`, `/l`, `/spawn` | Teleport to a balanced or specified lobby | None |
-| `/setlobby [id]` | `/sethub` | Set spawn location for a lobby | `lobby.admin.setlobby` |
-| `/hologram <create\|delete\|addline\|list\|reload>` | `/holo`, `/hd` | Manage `TextDisplay` holograms | `lobby.admin.hologram` |
-| `/npc <create\|delete\|action\|movehere\|list>` | | Manage `Interaction` NPCs | `lobby.admin.npc` |
-| `/lobbyadmin [reload\|lobbies\|worlds]` | `/lobbygui`, `/hubadmin`| Open interactive GUI, manage lobby worlds, or hot-reload | `lobby.admin.gui` |
+### 📊 Scoreboard, Tablist & Server List MOTD
+- **Flicker-free Sidebar Scoreboard** using static team prefixes and `NumberFormat.blank()`, with instant live ON/OFF toggling.
+- **Async Delta-Cached Tablist** that skips redundant packets when header/footer haven't changed, with instant live ON/OFF toggling.
+- **Pre-Computed Server List MOTD** via `PaperServerListPingEvent` with MiniMessage support, optional max-player/version overrides, and player hover tooltips.
 
-### Key Permissions
-* `lobby.admin.*` – Full access to all administrative commands and bypasses.
-* `lobby.admin.build` – Bypass block place/break restrictions in lobby worlds.
-* `lobby.chat.bypass` – Bypass chat anti-spam and anti-swear filters.
-* `lobby.chat.color` – Allows formatting chat with color codes and MiniMessage tags.
-* `lobby.admin.bypasshide` – Keeps staff visible even when players have hidden others.
+### 💬 Chat Formatting & Moderation
+- Async chat handling via Paper's `AsyncChatEvent`.
+- MiniMessage and legacy color support, customizable chat format, anti-spam cooldowns, and anti-swear filtering.
 
----
+### 🚧 Maintenance Mode
+- Toggle server maintenance with `/maintenance` or from the Admin GUI.
+- Disconnects non-exempt players with a customizable MiniMessage screen and displays a live `[MAINTENANCE]` MOTD indicator.
+- Uses `PlayerJoinEvent` (no legacy `PlayerLoginEvent` warnings on Paper 1.21.7–26.4).
 
-## 🔧 Building from Source
-
-### Prerequisites
-* **Java 21** or higher.
-* **Maven 3.9+**.
-
-### Build Command
-```bash
-mvn clean package
-```
-The compiled, shaded JAR will be located at:
-```
-target/LobbyCore-1.0.0-SNAPSHOT.jar
-```
+### 🧭 Lobby Hotbar Items
+- Ready-to-use hotbar items inside protected lobby worlds:
+  - **Game / Lobby Selector** (Compass)
+  - **Player Visibility Toggle** (Lime / Gray Dye)
+  - **Control Panel** (Nether Star)
 
 ---
 
-## 📄 License
-This project is proprietary and maintained for high-performance server networks.
+## ⚙️ Technical Architecture
+- **Native Paper Plugin**: `paper-plugin.yml`, `PluginBootstrap`, `LifecycleEvents.COMMANDS`, and Brigadier `BasicCommand`.
+- **Zero NMS / Zero CraftBukkit**: Clean Paper API compatibility across **1.21.x – 26.4**.
+- **Folia-Ready**: Uses Paper `RegionScheduler`, entity schedulers, and `AsyncScheduler`.
+- **Modular Configs (9 YAML files)**: `config.yml`, `lobbies.yml`, `holograms.yml`, `npcs.yml`, `chat.yml`, `tab.yml`, `scoreboard.yml`, `motd.yml`, and `inventories.yml`.
+- **Optional Dependency**: [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/)
+
+---
+
+## 📜 Commands
+
+| Command | Aliases | Description |
+| :--- | :--- | :--- |
+| `/lobby [id]` | `/hub`, `/l`, `/spawn` | Teleport to a specific lobby or auto-balanced hub |
+| `/setlobby [id]` | `/sethub` | Set the spawn point for a lobby world |
+| `/lobbyadmin [reload\|gui\|lobbies\|worlds\|inv ...]` | `/lobbygui`, `/hubadmin` | Open Admin GUI, Lobby Manager, Per-World Inventories Manager, or hot-reload |
+| `/lobbyadmin inv <on\|off\|toggle\|status\|gui\|category\|group\|exclude\|save\|reload>` | `inventories`, `pwi` | Manage per-world inventories, categories, groups, and exclusions |
+| `/hologram <preset\|presets\|create\|delete\|addline\|list\|reload>` | `/holo`, `/hd` | Manage `TextDisplay` holograms and preset templates |
+| `/npc <create\|delete\|action\|movehere\|list>` | — | Create and configure Paper `Interaction` NPCs |
+| `/maintenance [on\|off\|toggle\|status]` | `/maintenancemode`, `/maint` | Toggle or check server maintenance mode |
+
+---
+
+## 🔑 Permissions
+
+| Permission | Default | Description |
+| :--- | :--- | :--- |
+| `lobby.admin.*` | `op` | Grants all admin permissions (excludes `lobby.inventory.bypass`) |
+| `lobby.admin.gui` | `op` | Access to `/lobbyadmin` and management GUIs |
+| `lobby.admin.setlobby` | `op` | Allows setting lobby spawn locations |
+| `lobby.admin.hologram` | `op` | Allows creating, loading presets, and managing holograms |
+| `lobby.admin.npc` | `op` | Allows creating and managing NPCs |
+| `lobby.admin.maintenance` | `op` | Allows toggling and managing maintenance mode |
+| `lobby.admin.build` | `op` | Bypass block break/place, drop/pickup, and hotbar locks |
+| `lobby.maintenance.bypass` | `op` | Join and remain online during maintenance mode |
+| `lobby.inventory.bypass` | `false` | Bypass per-world inventory isolation (explicitly opt-in) |
+| `lobby.chat.bypass` | `op` | Bypass anti-spam and anti-swear filters |
+| `lobby.chat.color` | `op` | Use MiniMessage/color formatting in chat |
+
+---
+
+## 📦 Installation
+1. Download `LobbyCore-1.6.0.jar`.
+2. Drop it into your server's `plugins/` folder (Paper, Purpur, or Folia **1.21.x – 26.4**).
+3. Start the server to generate the 9 modular config files in `plugins/LobbyCore/`.
+4. Stand at your hub spawn and run `/setlobby`, then configure everything live with `/lobbyadmin`!
+
+*(Note: Paper 26.x requires **Java 25** at runtime; Paper 1.21.x requires **Java 21+**.)*
+
+---
+
+## 📄 License & Credits
+- **Author**: FrostByte (NexusDev)
+- **License**: MIT License
