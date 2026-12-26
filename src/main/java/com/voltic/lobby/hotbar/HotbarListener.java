@@ -64,13 +64,22 @@ public class HotbarListener implements Listener {
         }
     }
 
+    private boolean isLobbyWorld(@NotNull Player player) {
+        return plugin.getWorldProtectionListener() == null
+                || plugin.getWorldProtectionListener().isProtectedWorld(player.getWorld());
+    }
+
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onInventoryClick(InventoryClickEvent event) {
         if (!plugin.getHotbarManager().isLocked()) {
             return;
         }
 
-        if (event.getWhoClicked().hasPermission("lobby.admin.build")) {
+        if (!(event.getWhoClicked() instanceof Player player) || !isLobbyWorld(player)) {
+            return;
+        }
+
+        if (player.hasPermission("lobby.admin.build")) {
             return;
         }
 
@@ -96,6 +105,10 @@ public class HotbarListener implements Listener {
             return;
         }
 
+        if (!isLobbyWorld(event.getPlayer())) {
+            return;
+        }
+
         if (event.getPlayer().hasPermission("lobby.admin.build")) {
             return;
         }
@@ -109,6 +122,10 @@ public class HotbarListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onHandSwap(PlayerSwapHandItemsEvent event) {
         if (!plugin.getHotbarManager().isLocked()) {
+            return;
+        }
+
+        if (!isLobbyWorld(event.getPlayer())) {
             return;
         }
 

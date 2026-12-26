@@ -9,6 +9,8 @@ import com.voltic.lobby.gui.anvil.AnvilListener;
 import com.voltic.lobby.hologram.HologramManager;
 import com.voltic.lobby.hotbar.HotbarListener;
 import com.voltic.lobby.hotbar.HotbarManager;
+import com.voltic.lobby.inventory.InventoryListener;
+import com.voltic.lobby.inventory.PerWorldInventoryManager;
 import com.voltic.lobby.listener.PlayerConnectionListener;
 import com.voltic.lobby.listener.ServerListPingListener;
 import com.voltic.lobby.listener.WorldProtectionListener;
@@ -55,6 +57,8 @@ public class LobbyPlugin extends JavaPlugin {
     @Getter
     private HotbarManager hotbarManager;
     @Getter
+    private PerWorldInventoryManager inventoryManager;
+    @Getter
     private MaintenanceManager maintenanceManager;
     @Getter
     private WorldProtectionListener worldProtectionListener;
@@ -95,6 +99,7 @@ public class LobbyPlugin extends JavaPlugin {
             this.tabManager = new TabManager(this);
             this.scoreboardManager = new ScoreboardManager(this);
             this.hotbarManager = new HotbarManager(this);
+            this.inventoryManager = new PerWorldInventoryManager(this);
             this.maintenanceManager = new MaintenanceManager(this);
 
             // Register events
@@ -130,6 +135,10 @@ public class LobbyPlugin extends JavaPlugin {
 
         if (npcManager != null) {
             npcManager.removeAllEntities();
+        }
+
+        if (inventoryManager != null) {
+            inventoryManager.flushAllSync();
         }
 
         // Asynchronously flush any remaining config saves
@@ -173,6 +182,9 @@ public class LobbyPlugin extends JavaPlugin {
         if (maintenanceManager != null) {
             maintenanceManager.loadConfig();
         }
+        if (inventoryManager != null) {
+            inventoryManager.loadConfig();
+        }
 
         getLogger().info("LobbyCore configuration files and features hot-reloaded.");
     }
@@ -189,6 +201,7 @@ public class LobbyPlugin extends JavaPlugin {
         pm.registerEvents(new NpcInteractListener(this), this);
         pm.registerEvents(new GuiListener(this), this);
         pm.registerEvents(new HotbarListener(this), this);
+        pm.registerEvents(new InventoryListener(this), this);
         pm.registerEvents(new AnvilListener(this), this);
     }
 

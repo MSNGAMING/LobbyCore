@@ -1,5 +1,5 @@
 name: LobbyCore
-version: '1.5.0'
+version: '1.6.0'
 main: com.voltic.lobby.LobbyPlugin
 bootstrapper: com.voltic.lobby.LobbyBootstrap
 api-version: '1.21'
@@ -45,6 +45,9 @@ permissions:
   lobby.maintenance.bypass:
     description: Allows bypassing maintenance mode restriction and remaining connected.
     default: op
+  lobby.inventory.bypass:
+    description: Bypass per-world inventory isolation and share one inventory across worlds.
+    default: false
   lobby.admin.build:
     description: Bypass block break and place restrictions in protected lobby worlds.
     default: op

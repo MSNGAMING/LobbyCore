@@ -51,11 +51,19 @@ public class PlayerConnectionListener implements Listener {
         }
 
         // Teleport to lobby on join only if a lobby has been configured
+        boolean teleportingCrossWorldToLobby = false;
         if (mainConfig.getBoolean("join.teleport-to-lobby", true)) {
             if (plugin.getLobbyManager().hasLobbiesSet()) {
                 LobbyData bestLobby = plugin.getLobbyManager().getBestLobby(player);
                 if (bestLobby != null) {
-                    player.teleportAsync(bestLobby.getSpawnLocation());
+                    Location dest = bestLobby.getSpawnLocation();
+                    if (dest.getWorld() != null && !dest.getWorld().equals(player.getWorld())) {
+                        teleportingCrossWorldToLobby = true;
+                        if (plugin.getInventoryManager() != null) {
+                            plugin.getInventoryManager().markPendingLobbySetup(player.getUniqueId());
+                        }
+                    }
+                    player.teleportAsync(dest);
                 }
             } else {
                 if (player.hasPermission("lobby.admin.setlobby")) {
@@ -64,34 +72,44 @@ public class PlayerConnectionListener implements Listener {
             }
         }
 
-        // Set default lobby gamemode & attributes
-        player.getScheduler().run(plugin, task -> {
-            if (!player.isOnline()) return;
+        // If teleporting across worlds to a lobby, defer hotbar/heal/gamemode/welcome until PlayerChangedWorldEvent
+        // finishes swapping inventories, so we never overwrite a non-lobby world's saved items.
+        if (!teleportingCrossWorldToLobby) {
+            player.getScheduler().run(plugin, task -> {
+                if (!player.isOnline()) return;
 
-            if (mainConfig.getBoolean("join.force-adventure-mode", true)) {
-                player.setGameMode(GameMode.ADVENTURE);
-            }
-            if (mainConfig.getBoolean("join.heal-on-join", true)) {
-                player.setHealth(20.0);
-                player.setFoodLevel(20);
-                player.setSaturation(20.0f);
-                player.setFireTicks(0);
-            }
+                boolean inLobbyWorld = plugin.getWorldProtectionListener() == null
+                        || plugin.getWorldProtectionListener().isProtectedWorld(player.getWorld());
 
-            // Welcome sound
-            if (mainConfig.getBoolean("join.play-sound", true)) {
-                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.5f);
-            }
+                if (inLobbyWorld) {
+                    if (mainConfig.getBoolean("join.force-adventure-mode", true)) {
+                        player.setGameMode(GameMode.ADVENTURE);
+                    }
+                    if (mainConfig.getBoolean("join.heal-on-join", true) && !player.isDead()) {
+                        player.setHealth(20.0);
+                        player.setFoodLevel(20);
+                        player.setSaturation(20.0f);
+                        player.setFireTicks(0);
+                    }
+                }
 
-            // Welcome chat lines
-            List<String> welcomeMotd = mainConfig.getStringList("join.welcome-text");
-            for (String line : welcomeMotd) {
-                player.sendMessage(TextUtil.parsePlayer(player, line));
-            }
+                // Welcome sound
+                if (mainConfig.getBoolean("join.play-sound", true)) {
+                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.5f);
+                }
 
-            // Give lobby hotbar items
-            plugin.getHotbarManager().giveHotbarItems(player);
-        }, null);
+                // Welcome chat lines
+                List<String> welcomeMotd = mainConfig.getStringList("join.welcome-text");
+                for (String line : welcomeMotd) {
+                    player.sendMessage(TextUtil.parsePlayer(player, line));
+                }
+
+                // Only give lobby hotbar items inside protected lobby worlds
+                if (inLobbyWorld) {
+                    plugin.getHotbarManager().giveHotbarItems(player);
+                }
+            }, null);
+        }
 
         // Hide joined player from players who have visibility turned off
         plugin.getHotbarManager().handlePlayerJoinVisibility(player);
@@ -112,6 +130,10 @@ public class PlayerConnectionListener implements Listener {
             event.quitMessage(TextUtil.parsePlayer(player, msg));
         }
 
+        if (plugin.getInventoryManager() != null) {
+            plugin.getInventoryManager().saveCurrentWorldAsync(player);
+            plugin.getInventoryManager().cleanupPlayer(player.getUniqueId());
+        }
         plugin.getScoreboardManager().unregisterPlayer(player);
         plugin.getTabManager().cleanupPlayer(player.getUniqueId());
         plugin.getChatManager().cleanupPlayer(player.getUniqueId());

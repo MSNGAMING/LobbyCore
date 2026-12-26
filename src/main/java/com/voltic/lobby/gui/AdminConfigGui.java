@@ -225,6 +225,24 @@ public class AdminConfigGui {
                 .tagString(ACTION_KEY, "TOGGLE_VOID")
                 .build());
 
+        // Slot 38: Per-World Inventories Manager
+        boolean pwiEnabled = plugin.getInventoryManager() != null && plugin.getInventoryManager().isEnabled();
+        int pwiGroups = plugin.getInventoryManager() != null ? plugin.getInventoryManager().getGroups().size() : 0;
+        inv.setItem(38, ItemBuilder.from(pwiEnabled ? Material.ENDER_CHEST : Material.CHEST)
+                .name("<gradient:#00f2fe:#4facfe><bold>Per-World Inventories</bold></gradient>")
+                .loreStrings(
+                        "<gray>Isolate inventories, ender chests, stats,</gray>",
+                        "<gray>XP, effects, and gamemode per world/group.</gray>",
+                        "",
+                        "<white>Status: " + statusTag(pwiEnabled),
+                        "<white>Groups: <gold>" + pwiGroups + "</gold>",
+                        "",
+                        "<yellow>▶ Click to Open Inventory Manager</yellow>"
+                )
+                .glow(pwiEnabled)
+                .tagString(ACTION_KEY, "OPEN_INVENTORY_MANAGER")
+                .build());
+
         // Slot 40: Lobby Worlds Management
         int lobbyCount = plugin.getLobbyManager().getLobbies().size();
         boolean hasSet = plugin.getLobbyManager().hasLobbiesSet();
@@ -262,7 +280,7 @@ public class AdminConfigGui {
         inv.setItem(49, ItemBuilder.from(Material.NETHER_STAR)
                 .name("<gradient:#00ff87:#60efff><bold>HOT-RELOAD ALL CONFIGURATIONS</bold></gradient>")
                 .loreStrings(
-                        "<gray>Reloads all 8 YAML files from disk,",
+                        "<gray>Reloads all 9 YAML files from disk,",
                         "<gray>refreshes Holograms, NPCs, Chat, Tab, and Scoreboard.</gray>",
                         "",
                         "<green>▶ Click to Hot-Reload</green>"

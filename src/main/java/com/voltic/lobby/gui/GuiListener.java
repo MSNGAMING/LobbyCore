@@ -69,6 +69,11 @@ public class GuiListener implements Listener {
                     LobbyManagementGui.open(player, plugin);
                     return;
                 }
+                case "OPEN_INVENTORY_MANAGER" -> {
+                    GuiHistory.transition(player.getUniqueId(), () -> AdminConfigGui.open(player, plugin));
+                    InventoryManagementGui.open(player, plugin);
+                    return;
+                }
                 case "TOGGLE_PVP" -> {
                     boolean next = !main.getBoolean("protection.pvp-enabled", false);
                     main.set("protection.pvp-enabled", next);
@@ -338,13 +343,121 @@ public class GuiListener implements Listener {
                     }
                 }
             }
+            return;
+        }
+
+        // --- 3. Per-World Inventories Management GUI Handler ---
+        if (event.getInventory().getHolder() instanceof InventoryManagementGuiHolder) {
+            event.setCancelled(true);
+
+            ItemStack clicked = event.getCurrentItem();
+            if (clicked == null || clicked.getItemMeta() == null) {
+                return;
+            }
+
+            String action = clicked.getItemMeta().getPersistentDataContainer()
+                    .get(InventoryManagementGui.ACTION_KEY, PersistentDataType.STRING);
+            if (action == null) {
+                return;
+            }
+
+            Inventory topInv = event.getView().getTopInventory();
+            ClickType clickType = event.getClick();
+            com.voltic.lobby.inventory.PerWorldInventoryManager mgr = plugin.getInventoryManager();
+            if (mgr == null) return;
+
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.2f);
+
+            switch (action) {
+                case "BACK_ADMIN" -> {
+                    GuiHistory.pop(player.getUniqueId());
+                    GuiHistory.markTransition(player.getUniqueId());
+                    AdminConfigGui.open(player, plugin);
+                }
+                case "CLOSE" -> {
+                    GuiHistory.markExplicitClose(player.getUniqueId());
+                    GuiHistory.clear(player.getUniqueId());
+                    player.closeInventory();
+                }
+                case "TOGGLE_MASTER" -> {
+                    mgr.toggleEnabled(player);
+                    InventoryManagementGui.refresh(topInv, plugin);
+                }
+                case "TOGGLE_CATEGORY" -> {
+                    String cat = clicked.getItemMeta().getPersistentDataContainer()
+                            .get(InventoryManagementGui.CATEGORY_KEY, PersistentDataType.STRING);
+                    if (cat == null) return;
+                    boolean next = !mgr.isIsolateEnabled(cat);
+                    mgr.setIsolate(cat, next);
+                    player.sendMessage(TextUtil.parse("<yellow>Isolate <gold>" + cat + "</gold> is now " + (next ? "<green><bold>ENABLED</bold></green>" : "<red><bold>DISABLED</bold></red>") + "<yellow>!</yellow>"));
+                    InventoryManagementGui.refresh(topInv, plugin);
+                }
+                case "CREATE_GROUP" -> {
+                    GuiHistory.markTransition(player.getUniqueId());
+                    AnvilInputGui.open(plugin, player, "Enter New Group Name", "survival", groupName -> {
+                        if (mgr.createGroup(groupName)) {
+                            player.sendMessage(TextUtil.parse("<green>Created inventory group '<yellow>" + groupName.trim().toLowerCase(Locale.ROOT) + "</yellow>'!</green>"));
+                        } else {
+                            player.sendMessage(TextUtil.parse("<yellow>Group already exists or name was invalid.</yellow>"));
+                        }
+                        InventoryManagementGui.open(player, plugin);
+                    }, () -> InventoryManagementGui.open(player, plugin));
+                }
+                case "SAVE_ALL" -> {
+                    int saved = mgr.saveAllOnlinePlayers();
+                    player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.2f);
+                    player.sendMessage(TextUtil.parse("<green>Queued async save for <yellow>" + saved + "</yellow> online player(s).</green>"));
+                }
+                case "RELOAD_INV" -> {
+                    plugin.getConfigManager().getInventoriesConfig().reload();
+                    mgr.loadConfig();
+                    player.sendMessage(TextUtil.parse("<green>Reloaded inventories.yml successfully!</green>"));
+                    InventoryManagementGui.refresh(topInv, plugin);
+                }
+                case "WORLD_CARD" -> {
+                    String worldName = clicked.getItemMeta().getPersistentDataContainer()
+                            .get(InventoryManagementGui.WORLD_NAME_KEY, PersistentDataType.STRING);
+                    if (worldName == null) return;
+
+                    if (clickType.isShiftClick()) {
+                        if (mgr.removeWorldFromGroups(worldName)) {
+                            player.sendMessage(TextUtil.parse("<yellow>Removed <gold>" + worldName + "</gold> from its group (now isolated individually).</yellow>"));
+                        } else {
+                            player.sendMessage(TextUtil.parse("<gray>" + worldName + " is not currently in a group.</gray>"));
+                        }
+                        InventoryManagementGui.refresh(topInv, plugin);
+                    } else if (clickType.isRightClick()) {
+                        String currentGroup = mgr.getGroupForWorld(worldName);
+                        String initial = currentGroup != null ? currentGroup : "survival";
+                        GuiHistory.markTransition(player.getUniqueId());
+                        AnvilInputGui.open(plugin, player, "Group for " + worldName, initial, groupName -> {
+                            if (mgr.assignWorldToGroup(worldName, groupName)) {
+                                player.sendMessage(TextUtil.parse("<green>Assigned world <yellow>" + worldName + "</yellow> to group '<aqua>" + groupName.trim().toLowerCase(Locale.ROOT) + "</aqua>'!</green>"));
+                            } else {
+                                player.sendMessage(TextUtil.parse("<red>Invalid group name provided.</red>"));
+                            }
+                            InventoryManagementGui.open(player, plugin);
+                        }, () -> InventoryManagementGui.open(player, plugin));
+                    } else if (clickType.isLeftClick()) {
+                        if (mgr.isExcluded(worldName)) {
+                            mgr.removeExcludedWorld(worldName);
+                            player.sendMessage(TextUtil.parse("<green>World <yellow>" + worldName + "</yellow> is now <bold>INCLUDED</bold> in per-world inventories.</green>"));
+                        } else {
+                            mgr.addExcludedWorld(worldName);
+                            player.sendMessage(TextUtil.parse("<red>World <yellow>" + worldName + "</yellow> is now <bold>EXCLUDED</bold> from per-world inventories.</red>"));
+                        }
+                        InventoryManagementGui.refresh(topInv, plugin);
+                    }
+                }
+            }
         }
     }
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onInventoryDrag(InventoryDragEvent event) {
         if (event.getInventory().getHolder() instanceof AdminGuiHolder ||
-                event.getInventory().getHolder() instanceof LobbyManagementGuiHolder) {
+                event.getInventory().getHolder() instanceof LobbyManagementGuiHolder ||
+                event.getInventory().getHolder() instanceof InventoryManagementGuiHolder) {
             event.setCancelled(true);
         }
     }
@@ -357,7 +470,8 @@ public class GuiListener implements Listener {
 
         // Only handle LobbyCore managed inventory holders
         if (!(event.getInventory().getHolder() instanceof AdminGuiHolder) &&
-                !(event.getInventory().getHolder() instanceof LobbyManagementGuiHolder)) {
+                !(event.getInventory().getHolder() instanceof LobbyManagementGuiHolder) &&
+                !(event.getInventory().getHolder() instanceof InventoryManagementGuiHolder)) {
             return;
         }
 

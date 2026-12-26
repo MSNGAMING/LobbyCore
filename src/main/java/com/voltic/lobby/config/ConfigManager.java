@@ -23,6 +23,7 @@ public class ConfigManager {
     private final ConfigFile scoreboardConfig;
     private final ConfigFile motdConfig;
     private final ConfigFile lobbiesConfig;
+    private final ConfigFile inventoriesConfig;
 
     public ConfigManager(@NotNull Plugin plugin) {
         this.plugin = plugin;
@@ -35,6 +36,7 @@ public class ConfigManager {
         this.scoreboardConfig = new ConfigFile(plugin, "scoreboard.yml");
         this.motdConfig = new ConfigFile(plugin, "motd.yml");
         this.lobbiesConfig = new ConfigFile(plugin, "lobbies.yml");
+        this.inventoriesConfig = new ConfigFile(plugin, "inventories.yml");
     }
 
     /**
@@ -49,6 +51,7 @@ public class ConfigManager {
         scoreboardConfig.reload();
         motdConfig.reload();
         lobbiesConfig.reload();
+        inventoriesConfig.reload();
     }
 
     /**
@@ -64,7 +67,8 @@ public class ConfigManager {
                 tabConfig.saveAsync(),
                 scoreboardConfig.saveAsync(),
                 motdConfig.saveAsync(),
-                lobbiesConfig.saveAsync()
+                lobbiesConfig.saveAsync(),
+                inventoriesConfig.saveAsync()
         );
     }
 
@@ -107,5 +111,10 @@ public class ConfigManager {
     @NotNull
     public FileConfiguration getLobbies() {
         return lobbiesConfig.getConfig();
+    }
+
+    @NotNull
+    public FileConfiguration getInventories() {
+        return inventoriesConfig.getConfig();
     }
 }

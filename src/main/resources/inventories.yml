@@ -1,0 +1,40 @@
+# ==============================================================================
+#                  LOBBYCORE - PER-WORLD INVENTORIES CONFIG
+# ==============================================================================
+# Isolates player data per world or per shared world group.
+# Player data is saved using lossless Base64 byte serialization (1.21.x - 26.4)
+# inside plugins/LobbyCore/inventories/<uuid>.yml with atomic async writes.
+#
+# Bypass permission: lobby.inventory.bypass (defaults to FALSE, not in OP)
+# Manage in-game via /lobbyadmin inv or /lobbyadmin -> Per-World Inventories
+# ==============================================================================
+
+# Master toggle for per-world inventory isolation (disabled by default)
+enabled: false
+
+# Choose which player data categories are isolated per world/group
+isolate:
+  inventory: true       # Main inventory, armor slots, and offhand
+  ender-chest: true     # Ender chest contents
+  stats: true           # Health, food level, saturation, and exhaustion
+  xp: true              # XP level, progress bar, and total experience
+  potion-effects: true  # Active potion effects
+  gamemode: true        # Player gamemode
+
+# Default gamemode applied on a player's first visit to a non-lobby world
+# (when isolate.gamemode is true). Protected lobby worlds use ADVENTURE when
+# join.force-adventure-mode is enabled in config.yml.
+default-gamemode: "SURVIVAL"
+
+# Worlds listed here are skipped by per-world inventory swapping
+excluded-worlds: []
+
+# World groups allow multiple worlds to share one combined inventory/state.
+# Worlds not listed in any group are isolated individually by world name.
+# Example:
+# groups:
+#   survival:
+#     - "survival"
+#     - "survival_nether"
+#     - "survival_the_end"
+groups: {}

@@ -150,7 +150,7 @@ public class WorldProtectionListener implements Listener {
     /**
      * Fast zero-allocation O(1) check if a world is protected by LobbyCore.
      */
-    private boolean isProtectedWorld(World world) {
+    public boolean isProtectedWorld(World world) {
         if (world == null) return false;
         return allWorldsProtected || protectedWorldNames.contains(world.getName());
     }
